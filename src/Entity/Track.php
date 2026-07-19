@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -121,6 +122,20 @@ class Track
         $this->audioFilename = $audioFilename;
 
         return $this;
+    }
+
+    /**
+     * Relative URL to stream this track's audio, or null if no audio has been uploaded yet.
+     */
+    #[ApiProperty]
+    #[Groups(['track:read'])]
+    public function getStreamUrl(): ?string
+    {
+        if (null === $this->audioFilename || null === $this->id) {
+            return null;
+        }
+
+        return sprintf('/api/tracks/%d/stream', $this->id);
     }
 
     public function getCreatedAt(): \DateTimeImmutable

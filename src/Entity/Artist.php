@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -108,6 +109,16 @@ class Artist
         $this->imageFilename = $imageFilename;
 
         return $this;
+    }
+
+    /**
+     * Relative URL to this artist's image, or null if none has been uploaded yet.
+     */
+    #[ApiProperty]
+    #[Groups(['artist:read', 'album:read', 'track:read'])]
+    public function getImageUrl(): ?string
+    {
+        return $this->imageFilename ? '/uploads/artists/'.$this->imageFilename : null;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

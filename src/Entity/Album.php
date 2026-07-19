@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -116,6 +117,16 @@ class Album
         $this->coverFilename = $coverFilename;
 
         return $this;
+    }
+
+    /**
+     * Relative URL to this album's cover art, or null if none has been uploaded yet.
+     */
+    #[ApiProperty]
+    #[Groups(['album:read', 'track:read'])]
+    public function getCoverUrl(): ?string
+    {
+        return $this->coverFilename ? '/uploads/albums/'.$this->coverFilename : null;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

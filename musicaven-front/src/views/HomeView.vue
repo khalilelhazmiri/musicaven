@@ -1,31 +1,34 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { usePlayerStore } from '@/stores/player'
+import { fetchTracks } from '@/api/music'
+import { mediaUrl } from '@/lib/media'
+import type { Track } from '@/types/music'
 import Icon from '@/components/icons/Icon.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const authStore = useAuthStore()
+const player = usePlayerStore()
 
-interface MockTrack {
-  title: string
-  artist: string
-  gradient: string
+const tracks = ref<Track[]>([])
+const isLoading = ref(true)
+const loadError = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    tracks.value = await fetchTracks({ itemsPerPage: 12 })
+  } catch {
+    loadError.value = 'Could not load tracks. Is the backend running?'
+  } finally {
+    isLoading.value = false
+  }
+})
+
+function play(track: Track) {
+  player.playTrack(track, tracks.value)
 }
-
-const trending: MockTrack[] = [
-  { title: 'Neon Tide', artist: 'Volt City', gradient: 'linear-gradient(135deg,#b829ff,#3a1c71)' },
-  { title: 'Glass Horizon', artist: 'Aria Moon', gradient: 'linear-gradient(135deg,#14e0c4,#0f3d5c)' },
-  { title: 'Midnight Static', artist: 'Ember Row', gradient: 'linear-gradient(135deg,#ff2e93,#7a1e4f)' },
-  { title: 'Paper Skies', artist: 'Lull', gradient: 'linear-gradient(135deg,#ffb347,#7a3b1e)' },
-  { title: 'Velvet Circuit', artist: 'Noir Pulse', gradient: 'linear-gradient(135deg,#6f6bff,#1e1e5c)' },
-  { title: 'Echo Bloom', artist: 'Saya', gradient: 'linear-gradient(135deg,#20e3b2,#1a5c5c)' },
-]
-
-const madeForYou: MockTrack[] = [
-  { title: 'Late Night Focus', artist: 'Mix · Musicaven', gradient: 'linear-gradient(135deg,#3a1c71,#08070c)' },
-  { title: 'Analog Feelings', artist: 'Mix · Musicaven', gradient: 'linear-gradient(135deg,#0f3d5c,#08070c)' },
-  { title: 'Sunday Drift', artist: 'Mix · Musicaven', gradient: 'linear-gradient(135deg,#7a1e4f,#08070c)' },
-  { title: 'City Lights', artist: 'Mix · Musicaven', gradient: 'linear-gradient(135deg,#1e1e5c,#08070c)' },
-]
 </script>
 
 <template>
@@ -55,32 +58,36 @@ const madeForYou: MockTrack[] = [
 
   <section class="row">
     <div class="row-header">
-      <h2>Trending now</h2>
-      <span class="row-note">Sample tracks — the real catalog is coming soon</span>
+      <h2>Recently added</h2>
+      <span class="row-note">Fresh from the catalog</span>
     </div>
-    <div class="card-scroll">
-      <button v-for="track in trending" :key="track.title" class="track-card">
-        <div class="cover" :style="{ background: track.gradient }">
+
+    <div v-if="isLoading" class="card-scroll">
+      <Skeleton v-for="n in 6" :key="n" class="track-card-skeleton" />
+    </div>
+
+    <p v-else-if="loadError" class="empty-note">{{ loadError }}</p>
+
+    <p v-else-if="tracks.length === 0" class="empty-note">
+      No tracks yet — upload some via the API to see them here.
+    </p>
+
+    <div v-else class="card-scroll">
+      <button
+        v-for="track in tracks"
+        :key="track.id"
+        class="track-card"
+        :class="{ active: player.currentTrack?.id === track.id }"
+        @click="play(track)"
+      >
+        <div
+          class="cover"
+          :style="mediaUrl(track.album.coverUrl) ? { backgroundImage: `url(${mediaUrl(track.album.coverUrl)})` } : {}"
+        >
           <span class="play-overlay"><Icon name="play" :size="20" /></span>
         </div>
         <span class="track-title">{{ track.title }}</span>
-        <span class="track-artist">{{ track.artist }}</span>
-      </button>
-    </div>
-  </section>
-
-  <section class="row">
-    <div class="row-header">
-      <h2>Made for you</h2>
-      <span class="row-note">Personalized mixes will appear here</span>
-    </div>
-    <div class="card-scroll">
-      <button v-for="mix in madeForYou" :key="mix.title" class="track-card">
-        <div class="cover" :style="{ background: mix.gradient }">
-          <span class="play-overlay"><Icon name="play" :size="20" /></span>
-        </div>
-        <span class="track-title">{{ mix.title }}</span>
-        <span class="track-artist">{{ mix.artist }}</span>
+        <span class="track-artist">{{ track.album.artist.name }}</span>
       </button>
     </div>
   </section>
@@ -147,6 +154,11 @@ const madeForYou: MockTrack[] = [
   white-space: nowrap;
 }
 
+.empty-note {
+  color: var(--text-faint);
+  font-size: 0.9rem;
+}
+
 .card-scroll {
   display: grid;
   grid-auto-flow: column;
@@ -154,6 +166,12 @@ const madeForYou: MockTrack[] = [
   gap: 1.1rem;
   overflow-x: auto;
   padding-bottom: 0.5rem;
+}
+
+.track-card-skeleton {
+  width: 168px;
+  height: 220px;
+  border-radius: var(--radius-md);
 }
 
 .track-card {
@@ -173,10 +191,17 @@ const madeForYou: MockTrack[] = [
   transform: translateY(-3px);
 }
 
+.track-card.active {
+  border-color: var(--accent-a, var(--text));
+}
+
 .cover {
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--radius-sm);
+  background: var(--gradient-brand);
+  background-size: cover;
+  background-position: center;
   display: grid;
   place-items: center;
   position: relative;

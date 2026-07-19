@@ -1,18 +1,37 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import Icon from '../icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
+import { usePlayerStore } from '@/stores/player'
+import { mediaUrl, formatDuration } from '@/lib/media'
+
+const player = usePlayerStore()
+
+const hasTrack = computed(() => player.currentTrack !== null)
+const coverUrl = computed(() => mediaUrl(player.currentTrack?.album.coverUrl))
+const progressValue = computed(() => [player.currentTime])
+
+function onSeek(value: number[] | undefined) {
+  const time = value?.[0]
+  if (typeof time === 'number') player.seek(time)
+}
+
+function onVolume(value: number[] | undefined) {
+  const vol = value?.[0]
+  if (typeof vol === 'number') player.setVolume(vol / 100)
+}
 </script>
 
 <template>
   <footer class="player glass">
     <div class="track-info">
-      <div class="cover-placeholder">
-        <Icon name="playlist" :size="18" />
+      <div class="cover-placeholder" :style="coverUrl ? { backgroundImage: `url(${coverUrl})` } : {}">
+        <Icon v-if="!coverUrl" name="playlist" :size="18" />
       </div>
       <div class="meta">
-        <span class="title">Nothing playing yet</span>
-        <span class="subtitle">Pick a track to start listening</span>
+        <span class="title">{{ player.currentTrack?.title ?? 'Nothing playing yet' }}</span>
+        <span class="subtitle">{{ player.currentTrack?.album.artist.name ?? 'Pick a track to start listening' }}</span>
       </div>
       <Button variant="ghost" size="icon-sm" title="Like (coming soon)" disabled>
         <Icon name="heart" :size="16" />
@@ -21,26 +40,52 @@ import { Slider } from '@/components/ui/slider'
 
     <div class="controls">
       <div class="buttons">
-        <Button variant="ghost" size="icon-sm" title="Previous" disabled>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          title="Previous"
+          :disabled="!hasTrack"
+          @click="player.previous()"
+        >
           <Icon name="prev" :size="16" />
         </Button>
-        <Button size="icon" class="play-btn" title="Play" disabled>
-          <Icon name="play" :size="18" />
+        <Button
+          size="icon"
+          class="play-btn"
+          :title="player.isPlaying ? 'Pause' : 'Play'"
+          :disabled="!hasTrack"
+          @click="player.togglePlay()"
+        >
+          <Icon :name="player.isPlaying ? 'pause' : 'play'" :size="18" />
         </Button>
-        <Button variant="ghost" size="icon-sm" title="Next" disabled>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          title="Next"
+          :disabled="!hasTrack || !player.hasNext"
+          @click="player.next()"
+        >
           <Icon name="next" :size="16" />
         </Button>
       </div>
       <div class="progress">
-        <span class="time">0:00</span>
-        <Slider :model-value="[0]" :max="100" disabled class="flex-1" />
-        <span class="time">0:00</span>
+        <span class="time">{{ formatDuration(player.currentTime) }}</span>
+        <Slider
+          :model-value="progressValue"
+          :max="player.duration || 1"
+          :step="1"
+          :disabled="!hasTrack"
+          class="flex-1"
+          @update:model-value="onSeek"
+        />
+        <span class="time">{{ formatDuration(player.duration) }}</span>
       </div>
+      <p v-if="player.error" class="player-error">{{ player.error }}</p>
     </div>
 
     <div class="volume">
       <Icon name="volume" :size="16" />
-      <Slider :model-value="[70]" :max="100" disabled class="w-24" />
+      <Slider :model-value="[player.volume * 100]" :max="100" class="w-24" @update:model-value="onVolume" />
     </div>
   </footer>
 </template>
@@ -71,6 +116,8 @@ import { Slider } from '@/components/ui/slider'
   height: 48px;
   border-radius: var(--radius-sm);
   background: var(--gradient-brand);
+  background-size: cover;
+  background-position: center;
   display: grid;
   place-items: center;
   color: #0a0710;
@@ -95,6 +142,9 @@ import { Slider } from '@/components/ui/slider'
 .subtitle {
   font-size: 0.78rem;
   color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .controls {
@@ -103,6 +153,7 @@ import { Slider } from '@/components/ui/slider'
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+  position: relative;
 }
 
 .buttons {
@@ -128,6 +179,13 @@ import { Slider } from '@/components/ui/slider'
   font-size: 0.72rem;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
+}
+
+.player-error {
+  position: absolute;
+  bottom: -1.1rem;
+  font-size: 0.7rem;
+  color: var(--danger, #ff6b6b);
 }
 
 .volume {

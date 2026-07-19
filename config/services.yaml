@@ -24,5 +24,9 @@ services:
         arguments:
             $uploadsDirectory: '%app.uploads_directory%'
 
+    App\Controller\TrackStreamController:
+        arguments:
+            $uploadsDirectory: '%app.uploads_directory%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
