@@ -16,4 +16,6 @@
 ###> custom ###
 /.rnd
 /.idea/
+/public/uploads/*
+!/public/uploads/.gitkeep
 ###< custom ###
