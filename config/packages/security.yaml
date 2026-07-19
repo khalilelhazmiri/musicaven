@@ -46,6 +46,7 @@ security:
         - { path: ^/api/register, roles: PUBLIC_ACCESS }
         - { path: ^/api/docs, roles: PUBLIC_ACCESS }
         - { path: ^/api/(artists|albums|tracks)(/|$), roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/api/shared/, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

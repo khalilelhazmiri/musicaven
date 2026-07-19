@@ -6,6 +6,7 @@ import RegisterView from '../views/RegisterView.vue'
 import SearchView from '../views/SearchView.vue'
 import LibraryView from '../views/LibraryView.vue'
 import PlaylistDetailView from '../views/PlaylistDetailView.vue'
+import SharedPlaylistView from '../views/SharedPlaylistView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -24,6 +25,13 @@ const router = createRouter({
       component: PlaylistDetailView,
       meta: { layout: 'app', requiresAuth: true },
       props: (route) => ({ id: Number(route.params.id) }),
+    },
+    {
+      path: '/share/:token',
+      name: 'shared-playlist',
+      component: SharedPlaylistView,
+      meta: { layout: 'app' },
+      props: true,
     },
     {
       path: '/login',

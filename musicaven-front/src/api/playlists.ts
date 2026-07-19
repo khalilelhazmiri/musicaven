@@ -1,5 +1,6 @@
 import { apiClient } from './client'
-import type { HydraCollection, Playlist } from '@/types/music'
+import { publicClient } from './publicClient'
+import type { HydraCollection, Playlist, SharePlaylistState } from '@/types/music'
 
 export async function fetchPlaylists(): Promise<Playlist[]> {
   const { data } = await apiClient.get<HydraCollection<Playlist>>('/api/playlists')
@@ -44,4 +45,24 @@ export async function removeTrackFromPlaylist(playlistId: number, trackId: numbe
 
 export async function reorderPlaylistTracks(playlistId: number, order: number[]): Promise<void> {
   await apiClient.put(`/api/playlists/${playlistId}/tracks/order`, { order })
+}
+
+export async function getShareStatus(playlistId: number): Promise<SharePlaylistState> {
+  const { data } = await apiClient.get<SharePlaylistState>(`/api/playlists/${playlistId}/share`)
+  return data
+}
+
+export async function enableSharing(playlistId: number): Promise<SharePlaylistState> {
+  const { data } = await apiClient.post<SharePlaylistState>(`/api/playlists/${playlistId}/share`)
+  return data
+}
+
+export async function disableSharing(playlistId: number): Promise<SharePlaylistState> {
+  const { data } = await apiClient.delete<SharePlaylistState>(`/api/playlists/${playlistId}/share`)
+  return data
+}
+
+export async function fetchSharedPlaylist(token: string): Promise<Playlist> {
+  const { data } = await publicClient.get<Playlist>(`/api/shared/${token}`)
+  return data
 }

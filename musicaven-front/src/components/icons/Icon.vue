@@ -20,6 +20,9 @@ const paths: Record<string, string> = {
   'chevron-down': 'M6 9l6 6 6-6',
   'arrow-left': 'M19 12H5m0 0 7 7m-7-7 7-7',
   edit: 'M4 20h4L20 8l-4-4L4 16v4Zm12-14 4 4',
+  link: 'M9 15l6-6M10 7l1.5-1.5a3.5 3.5 0 0 1 5 5L15 12M14 17l-1.5 1.5a3.5 3.5 0 0 1-5-5L9 12',
+  copy: 'M8 8V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3M5 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z',
+  check: 'M5 13l4 4L19 7',
 }
 </script>
 

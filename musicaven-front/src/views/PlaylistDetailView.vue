@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import * as playlistsApi from '@/api/playlists'
 import { fetchTracks } from '@/api/music'
-import type { Playlist, Track } from '@/types/music'
+import type { Playlist, SharePlaylistState, Track } from '@/types/music'
 import { usePlaylistsStore } from '@/stores/playlists'
 import { usePlayerStore } from '@/stores/player'
 import { mediaUrl, formatDuration } from '@/lib/media'
@@ -21,6 +21,11 @@ const playlist = ref<Playlist | null>(null)
 const isLoading = ref(true)
 const loadError = ref<string | null>(null)
 
+const shareState = ref<SharePlaylistState | null>(null)
+const isSharePanelOpen = ref(false)
+const isShareToggling = ref(false)
+const isCopied = ref(false)
+
 const searchQuery = ref('')
 const searchResults = ref<Track[]>([])
 const isSearching = ref(false)
@@ -29,8 +34,10 @@ let debounceTimer: ReturnType<typeof setTimeout> | undefined
 async function load() {
   isLoading.value = true
   loadError.value = null
+  isSharePanelOpen.value = false
   try {
     playlist.value = await playlistsApi.fetchPlaylist(props.id)
+    shareState.value = await playlistsApi.getShareStatus(props.id)
   } catch {
     loadError.value = 'Could not load this playlist.'
   } finally {
@@ -40,6 +47,29 @@ async function load() {
 
 onMounted(load)
 watch(() => props.id, load)
+
+const shareUrl = computed(() =>
+  shareState.value?.shareToken ? `${window.location.origin}/share/${shareState.value.shareToken}` : '',
+)
+
+async function handleToggleShare() {
+  if (!playlist.value) return
+  isShareToggling.value = true
+  try {
+    shareState.value = shareState.value?.isPublic
+      ? await playlistsApi.disableSharing(playlist.value.id)
+      : await playlistsApi.enableSharing(playlist.value.id)
+  } finally {
+    isShareToggling.value = false
+  }
+}
+
+async function handleCopyLink() {
+  if (!shareUrl.value) return
+  await navigator.clipboard.writeText(shareUrl.value)
+  isCopied.value = true
+  setTimeout(() => (isCopied.value = false), 2000)
+}
 
 function playAll(startIndex = 0) {
   if (!playlist.value || playlist.value.playlistTracks.length === 0) return
@@ -137,9 +167,34 @@ async function handleAddTrack(track: Track) {
             <Button size="sm" variant="outline" class="rounded-full" @click="handleRename">
               <Icon name="edit" :size="14" /> Rename
             </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              class="rounded-full"
+              @click="isSharePanelOpen = !isSharePanelOpen"
+            >
+              <Icon name="link" :size="14" /> Share
+            </Button>
             <Button size="sm" variant="ghost" class="rounded-full" @click="handleDelete">
               <Icon name="trash" :size="14" /> Delete
             </Button>
+          </div>
+
+          <div v-if="isSharePanelOpen" class="share-panel">
+            <div class="share-row">
+              <span class="share-status">
+                {{ shareState?.isPublic ? 'Anyone with the link can view this playlist.' : 'This playlist is private.' }}
+              </span>
+              <Button size="sm" variant="outline" class="rounded-full" :disabled="isShareToggling" @click="handleToggleShare">
+                {{ shareState?.isPublic ? 'Make private' : 'Make public' }}
+              </Button>
+            </div>
+            <div v-if="shareState?.isPublic" class="share-link-row">
+              <Input :model-value="shareUrl" readonly class="share-link-input" @click="($event.target as HTMLInputElement)?.select()" />
+              <Button size="sm" variant="outline" class="rounded-full" @click="handleCopyLink">
+                <Icon :name="isCopied ? 'check' : 'copy'" :size="14" /> {{ isCopied ? 'Copied' : 'Copy' }}
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -298,6 +353,41 @@ async function handleAddTrack(track: Track) {
   gap: 0.5rem;
   margin-top: 0.5rem;
   flex-wrap: wrap;
+}
+
+.share-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.share-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.share-status {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.share-link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.share-link-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
 }
 
 .add-track {

@@ -49,3 +49,8 @@ export interface Playlist {
   createdAt: string
   playlistTracks: PlaylistTrackItem[]
 }
+
+export interface SharePlaylistState {
+  isPublic: boolean
+  shareToken: string | null
+}

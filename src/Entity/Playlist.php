@@ -64,6 +64,12 @@ class Playlist
     #[Groups(['playlist:read'])]
     private Collection $playlistTracks;
 
+    #[ORM\Column]
+    private bool $isPublic = false;
+
+    #[ORM\Column(length: 64, nullable: true, unique: true)]
+    private ?string $shareToken = null;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -132,5 +138,29 @@ class Playlist
         }
 
         return $max + 1;
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->isPublic;
+    }
+
+    public function setIsPublic(bool $isPublic): static
+    {
+        $this->isPublic = $isPublic;
+
+        return $this;
+    }
+
+    public function getShareToken(): ?string
+    {
+        return $this->shareToken;
+    }
+
+    public function setShareToken(?string $shareToken): static
+    {
+        $this->shareToken = $shareToken;
+
+        return $this;
     }
 }
