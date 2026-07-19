@@ -34,3 +34,18 @@ export interface HydraCollection<T> {
   member: T[]
   totalItems: number
 }
+
+export interface PlaylistTrackItem {
+  id: number
+  position: number
+  addedAt: string
+  track: Track
+}
+
+export interface Playlist {
+  id: number
+  name: string
+  description?: string | null
+  createdAt: string
+  playlistTracks: PlaylistTrackItem[]
+}

@@ -8,6 +8,7 @@ import type { Track } from '@/types/music'
 import Icon from '@/components/icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import AddToPlaylistMenu from '@/components/music/AddToPlaylistMenu.vue'
 
 const authStore = useAuthStore()
 const player = usePlayerStore()
@@ -73,22 +74,28 @@ function play(track: Track) {
     </p>
 
     <div v-else class="card-scroll">
-      <button
+      <div
         v-for="track in tracks"
         :key="track.id"
         class="track-card"
         :class="{ active: player.currentTrack?.id === track.id }"
-        @click="play(track)"
       >
-        <div
-          class="cover"
-          :style="mediaUrl(track.album.coverUrl) ? { backgroundImage: `url(${mediaUrl(track.album.coverUrl)})` } : {}"
-        >
-          <span class="play-overlay"><Icon name="play" :size="20" /></span>
+        <button class="cover-btn" @click="play(track)">
+          <div
+            class="cover"
+            :style="mediaUrl(track.album.coverUrl) ? { backgroundImage: `url(${mediaUrl(track.album.coverUrl)})` } : {}"
+          >
+            <span class="play-overlay"><Icon name="play" :size="20" /></span>
+          </div>
+        </button>
+        <div class="track-info-row">
+          <div class="track-info">
+            <span class="track-title">{{ track.title }}</span>
+            <span class="track-artist">{{ track.album.artist.name }}</span>
+          </div>
+          <AddToPlaylistMenu v-if="authStore.isAuthenticated" :track="track" />
         </div>
-        <span class="track-title">{{ track.title }}</span>
-        <span class="track-artist">{{ track.album.artist.name }}</span>
-      </button>
+      </div>
     </div>
   </section>
 </template>
@@ -184,6 +191,27 @@ function play(track: Track) {
   border: 1px solid var(--border);
   text-align: left;
   transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.cover-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.track-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.track-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
 .track-card:hover {

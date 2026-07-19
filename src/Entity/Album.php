@@ -38,12 +38,12 @@ class Album
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['album:read', 'track:read'])]
+    #[Groups(['album:read', 'track:read', 'playlist:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank]
-    #[Groups(['album:read', 'album:write', 'track:read'])]
+    #[Groups(['album:read', 'album:write', 'track:read', 'playlist:read'])]
     private ?string $title = null;
 
     #[ORM\Column(nullable: true)]
@@ -61,7 +61,7 @@ class Album
     #[ORM\ManyToOne(inversedBy: 'albums')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
-    #[Groups(['album:read', 'album:write', 'track:read'])]
+    #[Groups(['album:read', 'album:write', 'track:read', 'playlist:read'])]
     private ?Artist $artist = null;
 
     /**
@@ -123,7 +123,7 @@ class Album
      * Relative URL to this album's cover art, or null if none has been uploaded yet.
      */
     #[ApiProperty]
-    #[Groups(['album:read', 'track:read'])]
+    #[Groups(['album:read', 'track:read', 'playlist:read'])]
     public function getCoverUrl(): ?string
     {
         return $this->coverFilename ? '/uploads/albums/'.$this->coverFilename : null;

@@ -5,6 +5,7 @@ import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import SearchView from '../views/SearchView.vue'
 import LibraryView from '../views/LibraryView.vue'
+import PlaylistDetailView from '../views/PlaylistDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -16,6 +17,13 @@ const router = createRouter({
       name: 'library',
       component: LibraryView,
       meta: { layout: 'app', requiresAuth: true },
+    },
+    {
+      path: '/library/playlists/:id',
+      name: 'playlist-detail',
+      component: PlaylistDetailView,
+      meta: { layout: 'app', requiresAuth: true },
+      props: (route) => ({ id: Number(route.params.id) }),
     },
     {
       path: '/login',

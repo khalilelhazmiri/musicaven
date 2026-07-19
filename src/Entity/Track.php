@@ -36,16 +36,16 @@ class Track
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['track:read'])]
+    #[Groups(['track:read', 'playlist:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank]
-    #[Groups(['track:read', 'track:write'])]
+    #[Groups(['track:read', 'track:write', 'playlist:read'])]
     private ?string $title = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['track:read', 'track:write'])]
+    #[Groups(['track:read', 'track:write', 'playlist:read'])]
     private ?int $duration = null;
 
     #[ORM\Column(nullable: true)]
@@ -63,7 +63,7 @@ class Track
     #[ORM\ManyToOne(inversedBy: 'tracks')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
-    #[Groups(['track:read', 'track:write'])]
+    #[Groups(['track:read', 'track:write', 'playlist:read'])]
     private ?Album $album = null;
 
     public function __construct()
@@ -128,7 +128,7 @@ class Track
      * Relative URL to stream this track's audio, or null if no audio has been uploaded yet.
      */
     #[ApiProperty]
-    #[Groups(['track:read'])]
+    #[Groups(['track:read', 'playlist:read'])]
     public function getStreamUrl(): ?string
     {
         if (null === $this->audioFilename || null === $this->id) {

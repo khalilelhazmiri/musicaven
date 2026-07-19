@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { onMounted, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import { usePlaylistsStore } from '@/stores/playlists'
 import { useRouter } from 'vue-router'
 import Icon from '../icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 const authStore = useAuthStore()
+const playlistsStore = usePlaylistsStore()
 const router = useRouter()
 
 const navItems = [
@@ -14,7 +17,27 @@ const navItems = [
   { name: 'library', label: 'Your library', icon: 'library' },
 ]
 
+onMounted(() => {
+  if (authStore.isAuthenticated) playlistsStore.fetchAll()
+})
+
+watch(
+  () => authStore.isAuthenticated,
+  (isAuth) => {
+    if (isAuth) playlistsStore.fetchAll()
+    else playlistsStore.reset()
+  },
+)
+
+async function handleCreatePlaylist() {
+  const name = window.prompt('Playlist name')
+  if (!name) return
+  const playlist = await playlistsStore.create(name)
+  router.push({ name: 'playlist-detail', params: { id: playlist.id } })
+}
+
 function handleLogout() {
+  playlistsStore.reset()
   authStore.logout()
   router.push('/login')
 }
@@ -43,11 +66,33 @@ function handleLogout() {
     <div class="playlists">
       <div class="playlists-header">
         <span>Playlists</span>
-        <Button variant="ghost" size="icon-xs" title="Create playlist (coming soon)" disabled>
+        <Button
+          v-if="authStore.isAuthenticated"
+          variant="ghost"
+          size="icon-xs"
+          title="Create playlist"
+          @click="handleCreatePlaylist"
+        >
           <Icon name="plus" :size="16" />
         </Button>
       </div>
-      <p class="empty-hint">Your playlists will show up here once you create one.</p>
+      <p v-if="!authStore.isAuthenticated" class="empty-hint">
+        Log in to create and view playlists.
+      </p>
+      <p v-else-if="playlistsStore.playlists.length === 0" class="empty-hint">
+        Your playlists will show up here once you create one.
+      </p>
+      <ul v-else class="playlist-list">
+        <li v-for="playlist in playlistsStore.playlists" :key="playlist.id">
+          <router-link
+            :to="{ name: 'playlist-detail', params: { id: playlist.id } }"
+            class="playlist-link"
+            active-class="active"
+          >
+            {{ playlist.name }}
+          </router-link>
+        </li>
+      </ul>
     </div>
 
     <div class="sidebar-footer">
@@ -167,6 +212,35 @@ function handleLogout() {
   font-size: 0.85rem;
   padding: 0 0.25rem;
   color: var(--text-faint);
+}
+
+.playlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  overflow-y: auto;
+}
+
+.playlist-link {
+  display: block;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.playlist-link:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.playlist-link.active {
+  background: var(--surface);
+  color: var(--text);
 }
 
 .icon-btn {

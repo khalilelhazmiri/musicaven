@@ -38,12 +38,12 @@ class Artist
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['artist:read', 'album:read', 'track:read'])]
+    #[Groups(['artist:read', 'album:read', 'track:read', 'playlist:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank]
-    #[Groups(['artist:read', 'artist:write', 'album:read', 'track:read'])]
+    #[Groups(['artist:read', 'artist:write', 'album:read', 'track:read', 'playlist:read'])]
     private ?string $name = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
@@ -115,7 +115,7 @@ class Artist
      * Relative URL to this artist's image, or null if none has been uploaded yet.
      */
     #[ApiProperty]
-    #[Groups(['artist:read', 'album:read', 'track:read'])]
+    #[Groups(['artist:read', 'album:read', 'track:read', 'playlist:read'])]
     public function getImageUrl(): ?string
     {
         return $this->imageFilename ? '/uploads/artists/'.$this->imageFilename : null;

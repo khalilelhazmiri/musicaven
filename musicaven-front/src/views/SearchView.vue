@@ -4,11 +4,14 @@ import { fetchTracks } from '@/api/music'
 import { mediaUrl, formatDuration } from '@/lib/media'
 import type { Track } from '@/types/music'
 import { usePlayerStore } from '@/stores/player'
+import { useAuthStore } from '@/stores/auth'
 import Icon from '@/components/icons/Icon.vue'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import AddToPlaylistMenu from '@/components/music/AddToPlaylistMenu.vue'
 
 const player = usePlayerStore()
+const authStore = useAuthStore()
 const query = ref('')
 const results = ref<Track[]>([])
 const isLoading = ref(false)
@@ -79,6 +82,7 @@ function play(track: Track) {
           </div>
         </button>
         <span class="duration">{{ formatDuration(track.duration) }}</span>
+        <AddToPlaylistMenu v-if="authStore.isAuthenticated" :track="track" />
         <Button
           variant="ghost"
           size="icon-sm"
