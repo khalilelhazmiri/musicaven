@@ -4,9 +4,12 @@ import Icon from '../icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { usePlayerStore } from '@/stores/player'
+import { useAuthStore } from '@/stores/auth'
 import { mediaUrl, formatDuration } from '@/lib/media'
+import LikeButton from '@/components/music/LikeButton.vue'
 
 const player = usePlayerStore()
+const authStore = useAuthStore()
 
 const hasTrack = computed(() => player.currentTrack !== null)
 const coverUrl = computed(() => mediaUrl(player.currentTrack?.album.coverUrl))
@@ -33,7 +36,8 @@ function onVolume(value: number[] | undefined) {
         <span class="title">{{ player.currentTrack?.title ?? 'Nothing playing yet' }}</span>
         <span class="subtitle">{{ player.currentTrack?.album.artist.name ?? 'Pick a track to start listening' }}</span>
       </div>
-      <Button variant="ghost" size="icon-sm" title="Like (coming soon)" disabled>
+      <LikeButton v-if="player.currentTrack && authStore.isAuthenticated" :track="player.currentTrack" />
+      <Button v-else variant="ghost" size="icon-sm" title="Like" disabled>
         <Icon name="heart" :size="16" />
       </Button>
     </div>

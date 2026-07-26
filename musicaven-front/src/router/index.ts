@@ -7,6 +7,9 @@ import SearchView from '../views/SearchView.vue'
 import LibraryView from '../views/LibraryView.vue'
 import PlaylistDetailView from '../views/PlaylistDetailView.vue'
 import SharedPlaylistView from '../views/SharedPlaylistView.vue'
+import ArtistDetailView from '../views/ArtistDetailView.vue'
+import AlbumDetailView from '../views/AlbumDetailView.vue'
+import LikedSongsView from '../views/LikedSongsView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -27,11 +30,31 @@ const router = createRouter({
       props: (route) => ({ id: Number(route.params.id) }),
     },
     {
+      path: '/library/liked',
+      name: 'liked-songs',
+      component: LikedSongsView,
+      meta: { layout: 'app', requiresAuth: true },
+    },
+    {
       path: '/share/:token',
       name: 'shared-playlist',
       component: SharedPlaylistView,
       meta: { layout: 'app' },
       props: true,
+    },
+    {
+      path: '/artists/:id',
+      name: 'artist-detail',
+      component: ArtistDetailView,
+      meta: { layout: 'app' },
+      props: (route) => ({ id: Number(route.params.id) }),
+    },
+    {
+      path: '/albums/:id',
+      name: 'album-detail',
+      component: AlbumDetailView,
+      meta: { layout: 'app' },
+      props: (route) => ({ id: Number(route.params.id) }),
     },
     {
       path: '/login',

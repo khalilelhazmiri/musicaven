@@ -11,6 +11,7 @@ import Icon from '@/components/icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import LikeButton from '@/components/music/LikeButton.vue'
 
 const props = defineProps<{ id: number }>()
 const router = useRouter()
@@ -241,6 +242,7 @@ async function handleAddTrack(track: Track) {
             </span>
           </button>
           <span class="duration">{{ formatDuration(item.track.duration) }}</span>
+          <LikeButton :track="item.track" />
           <div class="row-actions">
             <Button variant="ghost" size="icon-sm" title="Move up" :disabled="index === 0" @click="handleMove(index, -1)">
               <Icon name="chevron-up" :size="14" />

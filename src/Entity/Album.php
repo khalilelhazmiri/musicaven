@@ -31,7 +31,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['album:read']],
     denormalizationContext: ['groups' => ['album:write']],
 )]
-#[ApiFilter(SearchFilter::class, properties: ['title' => 'partial', 'artist' => 'exact'])]
+#[ApiFilter(SearchFilter::class, properties: ['title' => 'ipartial', 'artist' => 'exact'])]
 #[ApiFilter(OrderFilter::class, properties: ['title', 'releaseYear', 'createdAt'])]
 class Album
 {
