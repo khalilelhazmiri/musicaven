@@ -2,6 +2,7 @@
 import { onMounted, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePlaylistsStore } from '@/stores/playlists'
+import { useLikedTracksStore } from '@/stores/likedTracks'
 import { useRouter } from 'vue-router'
 import Icon from '../icons/Icon.vue'
 import { Button } from '@/components/ui/button'
@@ -9,6 +10,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 const authStore = useAuthStore()
 const playlistsStore = usePlaylistsStore()
+const likedTracksStore = useLikedTracksStore()
 const router = useRouter()
 
 const navItems = [
@@ -38,6 +40,7 @@ async function handleCreatePlaylist() {
 
 function handleLogout() {
   playlistsStore.reset()
+  likedTracksStore.reset()
   authStore.logout()
   router.push('/login')
 }
@@ -79,10 +82,15 @@ function handleLogout() {
       <p v-if="!authStore.isAuthenticated" class="empty-hint">
         Log in to create and view playlists.
       </p>
-      <p v-else-if="playlistsStore.playlists.length === 0" class="empty-hint">
-        Your playlists will show up here once you create one.
-      </p>
-      <ul v-else class="playlist-list">
+      <template v-else>
+        <router-link :to="{ name: 'liked-songs' }" class="playlist-link liked-link" active-class="active">
+          <Icon name="heart" :size="15" /> Liked Songs
+        </router-link>
+        <p v-if="playlistsStore.playlists.length === 0" class="empty-hint">
+          Your playlists will show up here once you create one.
+        </p>
+      </template>
+      <ul v-if="authStore.isAuthenticated && playlistsStore.playlists.length > 0" class="playlist-list">
         <li v-for="playlist in playlistsStore.playlists" :key="playlist.id">
           <router-link
             :to="{ name: 'playlist-detail', params: { id: playlist.id } }"
@@ -241,6 +249,14 @@ function handleLogout() {
 .playlist-link.active {
   background: var(--surface);
   color: var(--text);
+}
+
+.liked-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
 }
 
 .icon-btn {

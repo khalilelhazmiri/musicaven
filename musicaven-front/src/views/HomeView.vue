@@ -9,6 +9,7 @@ import Icon from '@/components/icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import AddToPlaylistMenu from '@/components/music/AddToPlaylistMenu.vue'
+import LikeButton from '@/components/music/LikeButton.vue'
 
 const authStore = useAuthStore()
 const player = usePlayerStore()
@@ -93,7 +94,10 @@ function play(track: Track) {
             <span class="track-title">{{ track.title }}</span>
             <span class="track-artist">{{ track.album.artist.name }}</span>
           </div>
-          <AddToPlaylistMenu v-if="authStore.isAuthenticated" :track="track" />
+          <template v-if="authStore.isAuthenticated">
+            <LikeButton :track="track" />
+            <AddToPlaylistMenu :track="track" />
+          </template>
         </div>
       </div>
     </div>
