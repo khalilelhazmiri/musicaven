@@ -1,34 +1,29 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, ref } from 'vue'
 import { usePlaylistsStore } from '@/stores/playlists'
 import Icon from '@/components/icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import CreatePlaylistDialog from '@/components/music/CreatePlaylistDialog.vue'
 
 const playlistsStore = usePlaylistsStore()
-const router = useRouter()
+const isCreateDialogOpen = ref(false)
 
 onMounted(() => {
   playlistsStore.fetchAll()
 })
-
-async function handleCreate() {
-  const name = window.prompt('Playlist name')
-  if (!name) return
-  const playlist = await playlistsStore.create(name)
-  router.push({ name: 'playlist-detail', params: { id: playlist.id } })
-}
 </script>
 
 <template>
   <div class="library-view">
     <div class="header">
       <h1>Your library</h1>
-      <Button size="sm" class="rounded-full" @click="handleCreate">
+      <Button size="sm" class="rounded-full" @click="isCreateDialogOpen = true">
         <Icon name="plus" :size="14" /> New playlist
       </Button>
     </div>
+
+    <CreatePlaylistDialog v-model:open="isCreateDialogOpen" />
 
     <div v-if="playlistsStore.isLoading && !playlistsStore.loaded" class="grid">
       <Skeleton v-for="n in 6" :key="n" class="card-skeleton" />

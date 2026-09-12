@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { usePlaylistsStore } from '@/stores/playlists'
 import { useLikedTracksStore } from '@/stores/likedTracks'
@@ -7,11 +7,14 @@ import { useRouter } from 'vue-router'
 import Icon from '../icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import CreatePlaylistDialog from '@/components/music/CreatePlaylistDialog.vue'
 
 const authStore = useAuthStore()
 const playlistsStore = usePlaylistsStore()
 const likedTracksStore = useLikedTracksStore()
 const router = useRouter()
+
+const isCreateDialogOpen = ref(false)
 
 const navItems = [
   { name: 'home', label: 'Home', icon: 'home' },
@@ -30,13 +33,6 @@ watch(
     else playlistsStore.reset()
   },
 )
-
-async function handleCreatePlaylist() {
-  const name = window.prompt('Playlist name')
-  if (!name) return
-  const playlist = await playlistsStore.create(name)
-  router.push({ name: 'playlist-detail', params: { id: playlist.id } })
-}
 
 function handleLogout() {
   playlistsStore.reset()
@@ -74,7 +70,7 @@ function handleLogout() {
           variant="ghost"
           size="icon-xs"
           title="Create playlist"
-          @click="handleCreatePlaylist"
+          @click="isCreateDialogOpen = true"
         >
           <Icon name="plus" :size="16" />
         </Button>
@@ -124,6 +120,8 @@ function handleLogout() {
         </Button>
       </template>
     </div>
+
+    <CreatePlaylistDialog v-model:open="isCreateDialogOpen" />
   </aside>
 </template>
 
