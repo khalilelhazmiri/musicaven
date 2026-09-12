@@ -82,5 +82,8 @@
   .brand-panel {
     display: none;
   }
+  .form-panel {
+    padding: 1.25rem;
+  }
 }
 </style>

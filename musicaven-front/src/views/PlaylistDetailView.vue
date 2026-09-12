@@ -513,4 +513,23 @@ async function handleAddTrack(track: Track) {
   gap: 0.15rem;
   flex-shrink: 0;
 }
+
+@media (max-width: 480px) {
+  .duration {
+    display: none;
+  }
+  .actions {
+    gap: 0.35rem;
+  }
+  .header {
+    gap: 1rem;
+  }
+  .cover {
+    width: 90px;
+    height: 90px;
+  }
+  .info h1 {
+    font-size: 1.5rem;
+  }
+}
 </style>

@@ -120,4 +120,17 @@ onMounted(() => {
   font-size: 0.78rem;
   color: var(--text-faint);
 }
+
+@media (max-width: 480px) {
+  .library-view {
+    padding-top: 1.5rem;
+  }
+  .header h1 {
+    font-size: 1.75rem;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.75rem;
+  }
+}
 </style>

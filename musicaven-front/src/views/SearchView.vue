@@ -486,4 +486,14 @@ const hasAnyResults = () => tracks.value.length > 0 || artists.value.length > 0 
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
+
+@media (max-width: 480px) {
+  .duration {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.75rem;
+  }
+}
 </style>

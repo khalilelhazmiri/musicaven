@@ -207,6 +207,27 @@ function onVolume(value: number[] | undefined) {
   }
   .player {
     grid-template-columns: auto 1fr;
+    padding: 0.65rem 1rem;
+    gap: 0.75rem;
+  }
+  .meta {
+    max-width: 34vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .cover-placeholder {
+    width: 38px;
+    height: 38px;
+  }
+  .subtitle {
+    display: none;
+  }
+  .progress .time {
+    display: none;
+  }
+  .buttons {
+    gap: 0.6rem;
   }
 }
 </style>

@@ -64,4 +64,33 @@ const router = useRouter()
 .spacer {
   flex: 1;
 }
+
+@media (max-width: 860px) {
+  .topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .nav-arrows {
+    display: none;
+  }
+
+  .search-box {
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .spacer {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .search-box span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 </style>

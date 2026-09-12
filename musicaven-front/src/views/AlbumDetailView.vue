@@ -274,4 +274,20 @@ function playAll(startIndex = 0) {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
+
+@media (max-width: 480px) {
+  .duration {
+    display: none;
+  }
+  .header {
+    gap: 1rem;
+  }
+  .cover {
+    width: 90px;
+    height: 90px;
+  }
+  .info h1 {
+    font-size: 1.5rem;
+  }
+}
 </style>

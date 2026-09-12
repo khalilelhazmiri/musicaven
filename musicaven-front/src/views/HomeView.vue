@@ -271,4 +271,16 @@ function play(track: Track) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 2rem 0 1.5rem;
+  }
+  .hero h1 {
+    font-size: 2rem;
+  }
+  .hero-subtitle {
+    font-size: 0.95rem;
+  }
+}
 </style>

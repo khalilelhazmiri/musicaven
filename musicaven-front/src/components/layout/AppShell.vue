@@ -2,6 +2,7 @@
 import SidebarNav from './SidebarNav.vue'
 import TopBar from './TopBar.vue'
 import PlayerBar from './PlayerBar.vue'
+import MobileNav from './MobileNav.vue'
 </script>
 
 <template>
@@ -14,6 +15,7 @@ import PlayerBar from './PlayerBar.vue'
       </div>
     </main>
     <PlayerBar />
+    <MobileNav />
   </div>
 </template>
 
@@ -44,14 +46,20 @@ import PlayerBar from './PlayerBar.vue'
 @media (max-width: 860px) {
   .app-shell {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto auto;
     grid-template-areas:
       'topbar'
       'main'
-      'player';
+      'player'
+      'nav';
   }
 
   .app-shell :deep(.sidebar) {
     display: none;
+  }
+
+  .main-inner {
+    padding: 0 1rem 1.5rem;
   }
 }
 </style>

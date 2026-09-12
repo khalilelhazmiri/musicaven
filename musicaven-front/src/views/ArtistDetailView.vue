@@ -227,4 +227,21 @@ watch(() => props.id, load)
   font-size: 0.78rem;
   color: var(--text-faint);
 }
+
+@media (max-width: 480px) {
+  .header {
+    gap: 1rem;
+  }
+  .avatar {
+    width: 90px;
+    height: 90px;
+  }
+  .info h1 {
+    font-size: 1.5rem;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.75rem;
+  }
+}
 </style>
