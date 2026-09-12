@@ -107,12 +107,29 @@ export const usePlayerStore = defineStore('player', () => {
         audio.currentTime = time
     }
 
+    function playAt(index: number) {
+        if (index < 0 || index >= queue.value.length) return
+        queueIndex.value = index
+        loadAndPlay(queue.value[index])
+    }
+
+    function removeFromQueue(index: number) {
+        if (index <= queueIndex.value || index >= queue.value.length) return
+        queue.value = queue.value.filter((_, i) => i !== index)
+    }
+
+    function reorderUpcoming(upcoming: Track[]) {
+        queue.value = [...queue.value.slice(0, queueIndex.value + 1), ...upcoming]
+    }
+
     function setVolume(value: number) {
         volume.value = value
         audio.volume = value
     }
 
     return {
+        queue,
+        queueIndex,
         currentTrack,
         isPlaying,
         isLoading,
@@ -128,5 +145,8 @@ export const usePlayerStore = defineStore('player', () => {
         previous,
         seek,
         setVolume,
+        playAt,
+        removeFromQueue,
+        reorderUpcoming,
     }
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import Icon from '../icons/Icon.vue'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
@@ -7,9 +7,12 @@ import { usePlayerStore } from '@/stores/player'
 import { useAuthStore } from '@/stores/auth'
 import { mediaUrl, formatDuration } from '@/lib/media'
 import LikeButton from '@/components/music/LikeButton.vue'
+import QueuePanel from '@/components/music/QueuePanel.vue'
 
 const player = usePlayerStore()
 const authStore = useAuthStore()
+
+const isQueueOpen = ref(false)
 
 const hasTrack = computed(() => player.currentTrack !== null)
 const coverUrl = computed(() => mediaUrl(player.currentTrack?.album.coverUrl))
@@ -88,9 +91,22 @@ function onVolume(value: number[] | undefined) {
     </div>
 
     <div class="volume">
-      <Icon name="volume" :size="16" />
-      <Slider :model-value="[player.volume * 100]" :max="100" class="w-24" @update:model-value="onVolume" />
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Queue"
+        :class="{ 'queue-active': isQueueOpen }"
+        @click="isQueueOpen = !isQueueOpen"
+      >
+        <Icon name="queue" :size="16" />
+      </Button>
+      <div class="volume-controls">
+        <Icon name="volume" :size="16" />
+        <Slider :model-value="[player.volume * 100]" :max="100" class="w-24" @update:model-value="onVolume" />
+      </div>
     </div>
+
+    <QueuePanel v-if="isQueueOpen" @close="isQueueOpen = false" />
   </footer>
 </template>
 
@@ -201,17 +217,31 @@ function onVolume(value: number[] | undefined) {
   color: var(--text-muted);
 }
 
+.volume-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.queue-active {
+  color: var(--accent-a, var(--text));
+}
+
 @media (max-width: 860px) {
   .volume {
+    width: auto;
+    justify-self: auto;
+  }
+  .volume-controls {
     display: none;
   }
   .player {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 1fr auto;
     padding: 0.65rem 1rem;
-    gap: 0.75rem;
+    gap: 0.6rem;
   }
   .meta {
-    max-width: 34vw;
+    max-width: 30vw;
   }
 }
 

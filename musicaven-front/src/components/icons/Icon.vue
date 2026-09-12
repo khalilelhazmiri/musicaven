@@ -24,6 +24,8 @@ const paths: Record<string, string> = {
   copy: 'M8 8V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3M5 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z',
   check: 'M5 13l4 4L19 7',
   grip: 'M8 9h8M8 15h8',
+  close: 'M6 6l12 12M18 6L6 18',
+  queue: 'M4 6h16M4 12h16M4 18h10',
 }
 </script>
 
