@@ -23,6 +23,7 @@ const paths: Record<string, string> = {
   link: 'M9 15l6-6M10 7l1.5-1.5a3.5 3.5 0 0 1 5 5L15 12M14 17l-1.5 1.5a3.5 3.5 0 0 1-5-5L9 12',
   copy: 'M8 8V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3M5 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z',
   check: 'M5 13l4 4L19 7',
+  grip: 'M8 9h8M8 15h8',
 }
 </script>
 

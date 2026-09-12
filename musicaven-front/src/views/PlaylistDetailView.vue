@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import * as playlistsApi from '@/api/playlists'
 import { fetchTracks } from '@/api/music'
-import type { Playlist, SharePlaylistState, Track } from '@/types/music'
+import type { Playlist, PlaylistTrackItem, SharePlaylistState, Track } from '@/types/music'
 import { usePlaylistsStore } from '@/stores/playlists'
 import { usePlayerStore } from '@/stores/player'
 import { mediaUrl, formatDuration } from '@/lib/media'
@@ -99,15 +99,58 @@ async function handleRemoveTrack(trackId: number) {
   await load()
 }
 
-async function handleMove(index: number, direction: -1 | 1) {
-  if (!playlist.value) return
-  const items = [...playlist.value.playlistTracks]
-  const target = index + direction
-  if (target < 0 || target >= items.length) return
-  ;[items[index], items[target]] = [items[target], items[index]]
-  const order = items.map((item) => item.track.id)
-  await playlistsApi.reorderPlaylistTracks(playlist.value.id, order)
-  await load()
+const isDragging = ref(false)
+let dragFromIndex = -1
+let dragCurrentIndex = -1
+let dragStartY = 0
+let dragRowHeight = 0
+let dragWorkingOrder: PlaylistTrackItem[] = []
+
+function handleDragStart(event: PointerEvent, index: number) {
+  if (!playlist.value || event.button !== 0) return
+  const row = (event.currentTarget as HTMLElement).closest('.track-row') as HTMLElement | null
+  if (!row) return
+
+  event.preventDefault()
+  dragRowHeight = row.getBoundingClientRect().height
+  dragFromIndex = index
+  dragCurrentIndex = index
+  dragStartY = event.clientY
+  dragWorkingOrder = [...playlist.value.playlistTracks]
+  isDragging.value = true
+
+  window.addEventListener('pointermove', handleDragMove)
+  window.addEventListener('pointerup', handleDragEnd)
+}
+
+function handleDragMove(event: PointerEvent) {
+  if (!isDragging.value || !playlist.value || dragRowHeight === 0) return
+  const deltaY = event.clientY - dragStartY
+  if (Math.abs(deltaY) < dragRowHeight / 2) return
+
+  const targetIndex = dragCurrentIndex + (deltaY > 0 ? 1 : -1)
+  if (targetIndex < 0 || targetIndex >= dragWorkingOrder.length) return
+
+  const [moved] = dragWorkingOrder.splice(dragCurrentIndex, 1)
+  dragWorkingOrder.splice(targetIndex, 0, moved)
+  dragCurrentIndex = targetIndex
+  dragStartY = event.clientY
+  playlist.value.playlistTracks = [...dragWorkingOrder]
+}
+
+async function handleDragEnd() {
+  window.removeEventListener('pointermove', handleDragMove)
+  window.removeEventListener('pointerup', handleDragEnd)
+  isDragging.value = false
+
+  if (!playlist.value || dragCurrentIndex === dragFromIndex) return
+
+  const order = dragWorkingOrder.map((item) => item.track.id)
+  try {
+    await playlistsApi.reorderPlaylistTracks(playlist.value.id, order)
+  } catch {
+    await load()
+  }
 }
 
 watch(searchQuery, () => {
@@ -222,13 +265,27 @@ async function handleAddTrack(track: Track) {
         This playlist is empty. Search above to add your first track.
       </p>
 
-      <ol v-else class="track-list">
+      <TransitionGroup
+        v-else
+        tag="ol"
+        name="track-reorder"
+        class="track-list"
+        :class="{ dragging: isDragging }"
+      >
         <li
           v-for="(item, index) in playlist.playlistTracks"
           :key="item.id"
           class="track-row"
           :class="{ active: player.currentTrack?.id === item.track.id }"
         >
+          <button
+            class="drag-handle"
+            type="button"
+            title="Drag to reorder"
+            @pointerdown="handleDragStart($event, index)"
+          >
+            <Icon name="grip" :size="16" />
+          </button>
           <button class="track-main" @click="playAll(index)">
             <div
               class="cover-sm"
@@ -244,18 +301,12 @@ async function handleAddTrack(track: Track) {
           <span class="duration">{{ formatDuration(item.track.duration) }}</span>
           <LikeButton :track="item.track" />
           <div class="row-actions">
-            <Button variant="ghost" size="icon-sm" title="Move up" :disabled="index === 0" @click="handleMove(index, -1)">
-              <Icon name="chevron-up" :size="14" />
-            </Button>
-            <Button variant="ghost" size="icon-sm" title="Move down" :disabled="index === playlist.playlistTracks.length - 1" @click="handleMove(index, 1)">
-              <Icon name="chevron-down" :size="14" />
-            </Button>
             <Button variant="ghost" size="icon-sm" title="Remove from playlist" @click="handleRemoveTrack(item.track.id)">
               <Icon name="trash" :size="14" />
             </Button>
           </div>
         </li>
-      </ol>
+      </TransitionGroup>
     </template>
   </div>
 </template>
@@ -512,6 +563,33 @@ async function handleAddTrack(track: Track) {
   display: flex;
   gap: 0.15rem;
   flex-shrink: 0;
+}
+
+.drag-handle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 32px;
+  color: var(--text-faint);
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-handle:hover {
+  color: var(--text);
+}
+
+.track-list.dragging {
+  user-select: none;
+}
+
+.track-list.dragging .drag-handle {
+  cursor: grabbing;
+}
+
+.track-reorder-move {
+  transition: transform 0.2s ease;
 }
 
 @media (max-width: 480px) {
